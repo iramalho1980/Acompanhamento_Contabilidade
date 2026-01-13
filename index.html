@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MATERIAL DE APOIO | CONTABILIDADE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Ubuntu', sans-serif;
+            background: linear-gradient(to right, #19547b, #ffd89b);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+        }
+        .card-header {
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .card-header:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+        .card-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card.active .card-content {
+            max-height: 1500px;
+        }
+        .card.active .chevron-main {
+            transform: rotate(180deg);
+        }
+        
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(8px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+        .modal-container {
+            background: rgba(45, 45, 45, 0.85);
+            color: white;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 24px;
+            padding: 2.5rem;
+            position: relative;
+            transform: scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .modal-overlay.active .modal-container {
+            transform: scale(1);
+        }
+        .close-modal {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+        
+        .modal-icon {
+            font-size: 48px;
+            margin-bottom: 1rem;
+            color: white;
+        }
+        .modal-title {
+            font-size: 26px;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .modal-description {
+            font-size: 16px;
+            margin-bottom: 1.5rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+        .path-box {
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 15px;
+            color: #ffd89b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            line-height: 1.8;
+        }
+        .path-line {
+            display: flex;
+            align-items: flex-start;
+        }
+        .path-line span {
+            color: #ffd89b;
+            margin-right: 12px;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .modal-footer-text {
+            font-size: 14px;
+            opacity: 0.85;
+            line-height: 1.4;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 1rem;
+        }
+        
+        .tutorial-link-btn {
+            display: inline-block;
+            margin-top: 1.25rem;
+            color: #ffd89b;
+            text-decoration: underline;
+            font-size: 14px;
+            transition: color 0.2s;
+        }
+        .tutorial-link-btn:hover {
+            color: white;
+        }
+
+        .download-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffd89b;
+            color: #19547b;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 14px;
+            margin-top: 1rem;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+        .download-btn:hover {
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .download-btn i {
+            margin-right: 8px;
+        }
+        
+        /* Custom Scrollbar for Modal */
+        .modal-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .modal-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        .modal-container::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <header class="max-w-6xl mx-auto mb-8">
+        <div class="glass p-6 flex items-center justify-center shadow-lg">
+            <i class="fas fa-file-invoice-dollar text-3xl mr-4"></i>
+            <h1 class="text-2xl md:text-3xl font-bold uppercase tracking-wider">Material de Apoio | Contabilidade</h1>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- PLANO DE CONTAS -->
+        <section class="card glass shadow-md overflow-hidden">
+            <div class="card-header p-4 flex items-center justify-between border-b border-white/10" onclick="toggleCard(this)">
+                <div class="flex items-center">
+                    <i class="fas fa-list-ol mr-3"></i>
+                    <h2 class="text-lg font-semibold uppercase">Plano de Contas</h2>
+                </div>
+                <i class="fas fa-chevron-down chevron-main transition-transform"></i>
+            </div>
+            <div class="card-content">
+                <div class="p-2 space-y-1">
+                    <button onclick="openModal('cadastrar-conta')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-plus-circle mr-3 opacity-70"></i> Cadastrar Conta
+                    </button>
+                    <button onclick="openModal('alterar-conta')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-edit mr-3 opacity-70"></i> Alterar Conta
+                    </button>
+                    <button onclick="openModal('excluir-conta')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-trash-alt mr-3 opacity-70"></i> Excluir Conta
+                    </button>
+                    <button onclick="openModal('replicar-conta')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-copy mr-3 opacity-70"></i> Replicar Conta
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PARTE CADASTRAL -->
+        <section class="card glass shadow-md overflow-hidden">
+            <div class="card-header p-4 flex items-center justify-between border-b border-white/10" onclick="toggleCard(this)">
+                <div class="flex items-center">
+                    <i class="fas fa-id-card mr-3"></i>
+                    <h2 class="text-lg font-semibold uppercase">Parte Cadastral</h2>
+                </div>
+                <i class="fas fa-chevron-down chevron-main transition-transform"></i>
+            </div>
+            <div class="card-content">
+                <div class="p-2 space-y-1">
+                    <button onclick="openModal('historicos')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-history mr-3 opacity-70"></i> Históricos dos Lançamentos
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PARTE DE LANÇAMENTOS -->
+        <section class="card glass shadow-md overflow-hidden">
+            <div class="card-header p-4 flex items-center justify-between border-b border-white/10" onclick="toggleCard(this)">
+                <div class="flex items-center">
+                    <i class="fas fa-exchange-alt mr-3"></i>
+                    <h2 class="text-lg font-semibold uppercase">Parte de Lançamentos</h2>
+                </div>
+                <i class="fas fa-chevron-down chevron-main transition-transform"></i>
+            </div>
+            <div class="card-content">
+                <div class="p-2 space-y-1">
+                    <button onclick="openModal('lancamentos-manuais')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-keyboard mr-3 opacity-70"></i> Lançamentos Manuais
+                    </button>
+                    <button onclick="openModal('lancamentos-padroes')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-magic mr-3 opacity-70"></i> Lançamentos Padrões
+                    </button>
+                    <button onclick="openModal('balanco-abertura')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-door-open mr-3 opacity-70"></i> Balanço de Abertura
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RELATÓRIOS -->
+        <section class="card glass shadow-md overflow-hidden">
+            <div class="card-header p-4 flex items-center justify-between border-b border-white/10" onclick="toggleCard(this)">
+                <div class="flex items-center">
+                    <i class="fas fa-chart-bar mr-3"></i>
+                    <h2 class="text-lg font-semibold uppercase">Relatórios</h2>
+                </div>
+                <i class="fas fa-chevron-down chevron-main transition-transform"></i>
+            </div>
+            <div class="card-content">
+                <div class="p-2 space-y-1">
+                    <button onclick="openModal('balancete')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-table mr-3 opacity-70"></i> Balancete
+                    </button>
+                    <button onclick="openModal('razao')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-book mr-3 opacity-70"></i> Razão
+                    </button>
+                    <button onclick="openModal('comparativo')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-columns mr-3 opacity-70"></i> Comparativo de Movimento
+                    </button>
+                    <button class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center opacity-50 cursor-not-allowed">
+                        <i class="fas fa-percentage mr-3 opacity-70"></i> Índices de Liquidez
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- BANCO E CONCILIAÇÃO -->
+        <section class="card glass shadow-md overflow-hidden">
+            <div class="card-header p-4 flex items-center justify-between border-b border-white/10" onclick="toggleCard(this)">
+                <div class="flex items-center">
+                    <i class="fas fa-university mr-3"></i>
+                    <h2 class="text-lg font-semibold uppercase">Banco e Conciliação</h2>
+                </div>
+                <i class="fas fa-chevron-down chevron-main transition-transform"></i>
+            </div>
+            <div class="card-content">
+                <div class="p-2 space-y-1">
+                    <button onclick="openModal('importacao-extrato')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-file-import mr-3 opacity-70"></i> Importação de Extrato
+                    </button>
+                    <button onclick="openModal('conciliacao')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-check-double mr-3 opacity-70"></i> Conciliação Bancária
+                    </button>
+                    <button onclick="openModal('importacao-excel')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-file-excel mr-3 opacity-70"></i> Importação via Excel
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ENCERRAMENTO -->
+        <section class="card glass shadow-md overflow-hidden">
+            <div class="card-header p-4 flex items-center justify-between border-b border-white/10" onclick="toggleCard(this)">
+                <div class="flex items-center">
+                    <i class="fas fa-flag-checkered mr-3"></i>
+                    <h2 class="text-lg font-semibold uppercase">Encerramento</h2>
+                </div>
+                <i class="fas fa-chevron-down chevron-main transition-transform"></i>
+            </div>
+            <div class="card-content">
+                <div class="p-2 space-y-1">
+                    <button onclick="openModal('zeramento')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-calculator mr-3 opacity-70"></i> Zeramento
+                    </button>
+                    <button onclick="openModal('exclusao-zeramento')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-eraser mr-3 opacity-70"></i> Exclusão de Zeramento
+                    </button>
+                    <button onclick="openModal('balanco-patrimonial')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-balance-scale mr-3 opacity-70"></i> Balanço Patrimonial
+                    </button>
+                    <button onclick="openModal('demonstrativos')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-file-alt mr-3 opacity-70"></i> Demonstrativos
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- INFORMATIVOS -->
+        <section class="card glass shadow-md overflow-hidden">
+            <div class="card-header p-4 flex items-center justify-between border-b border-white/10" onclick="toggleCard(this)">
+                <div class="flex items-center">
+                    <i class="fas fa-info-circle mr-3"></i>
+                    <h2 class="text-lg font-semibold uppercase">Informativos</h2>
+                </div>
+                <i class="fas fa-chevron-down chevron-main transition-transform"></i>
+            </div>
+            <div class="card-content">
+                <div class="p-2 space-y-1">
+                    <button onclick="openModal('sped-contabil')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-file-code mr-3 opacity-70"></i> SPED Contábil (ECD)
+                    </button>
+                    <button onclick="openModal('sped-ecf')" class="w-full text-left p-3 hover:bg-white/10 rounded-lg transition-colors flex items-center">
+                        <i class="fas fa-file-invoice mr-3 opacity-70"></i> SPED ECF
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="max-w-6xl mx-auto mt-12 text-center text-white/60 text-sm pb-8">
+        <p>&copy; 2026 MATERIAL DE APOIO | CONTABILIDADE - Organização e Praticidade</p>
+    </footer>
+
+    <!-- Modal Overlay -->
+    <div id="modalOverlay" class="modal-overlay" onclick="closeModal(event)">
+        <div class="modal-container" onclick="event.stopPropagation()">
+            <div class="close-modal" onclick="closeModal()">
+                <i class="fas fa-times"></i>
+            </div>
+            <div id="modalBody">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modalData = {
+            'cadastrar-conta': {
+                icon: 'fas fa-plus-circle',
+                title: 'Cadastrar Conta',
+                description: '',
+                sections: [
+                    {
+                        title: '',
+                        paths: [
+                            'Arquivos > contas contábeis',
+                            'Clicar em NOVO',
+                            'Cadastrar nova conta'
+                        ]
+                    },
+                    {
+                        title: 'ou faça o procedimento abaixo',
+                        paths: [
+                            'F4',
+                            'Selecionar última conta do grupo',
+                            'Pressionar CTRL + A'
+                        ]
+                    }
+                ],
+                footer: 'Informar o nome da conta, data de cadastro e a conta referencial.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=43&palavraChave=f4&modulosSelecionados=1&intencaoID=0'
+            },
+            'alterar-conta': {
+                icon: 'fas fa-edit',
+                title: 'Alterar Conta',
+                description: 'Procedimento para edição de contas contábeis existentes.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Arquivos > contas contábeis',
+                        'Clicar em [ Editar ]',
+                        'Pressionar F2',
+                        'Buscar a conta e dar duplo clique'
+                    ]
+                }],
+                footer: 'Altere o campo desejado após localizar a conta.',
+                tutorial: ''
+            },
+            'excluir-conta': {
+                icon: 'fas fa-trash-alt',
+                title: 'Excluir Conta',
+                description: 'Procedimento para remoção de contas contábeis do plano.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Arquivos > contas contábeis',
+                        'Clicar em [ Editar ]',
+                        'Pressionar F2',
+                        'Buscar a conta e dar duplo clique',
+                        'Clicar com direito sobre a tela de cadastro',
+                        'Selecionar [ excluir registro ]'
+                    ]
+                }],
+                footer: 'Certifique-se de que a conta não possui movimentação antes de excluir.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=52&palavraChave=excluir%20conta&modulosSelecionados=0&intencaoID=0'
+            },
+            'replicar-conta': {
+                icon: 'fas fa-copy',
+                title: 'Replicar Conta',
+                description: 'Copia uma conta contábil para outra empresa do grupo.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Arquivos > contas contábeis',
+                        'Clicar em [ Editar ]',
+                        'Pressionar F2',
+                        'Buscar a conta e dar duplo clique',
+                        'Clicar em [ Replicar ]',
+                        'Selecionar a empresa destino'
+                    ]
+                }],
+                footer: '<strong>Atenção:</strong> Verificar se o código não existe na empresa destino.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=48&palavraChave=replicar%20conta&modulosSelecionados=0&intencaoID=0'
+            },
+            'historicos': {
+                icon: 'fas fa-history',
+                title: 'Históricos dos Lançamentos',
+                description: 'Cadastro e manutenção de históricos para lançamentos.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Arquivos > históricos',
+                        'Clicar em NOVO para cadastrar novo histórico',
+                        'Clicar em Listagem para buscar um histórico desejado',
+                        'Clicar em [ Replicar ] para replicar para outra empresa'
+                    ]
+                }],
+                footer: 'Mantenha seus históricos organizados para facilitar os lançamentos.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=1760&palavraChave=hist%C3%B3rico&modulosSelecionados=1&intencaoID=0'
+            },
+            'lancamentos-padroes': {
+                icon: 'fas fa-magic',
+                title: 'Lançamentos Padrões',
+                description: 'Configuração e realização de lançamentos repetitivos.',
+                sections: [
+                    {
+                        title: 'CADASTRAR LANÇAMENTO PADRÃO',
+                        paths: [
+                            'Arquivos > lançamentos padrões',
+                            'Cadastrar o lançamento padrão (repetitivo)'
+                        ]
+                    },
+                    {
+                        title: 'REALIZAR LANÇAMENTO PADRÃO',
+                        paths: [
+                            'Movimentos > lançamentos padrões',
+                            'Informar o código do padrão criado no passo anterior',
+                            'Informar demais dados'
+                        ]
+                    }
+                ],
+                footer: 'Agilize sua digitação utilizando padrões pré-configurados.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=113&palavraChave=lan%C3%A7amentos%20padr%C3%B5es&modulosSelecionados=1&intencaoID=0'
+            },
+            'lancamentos-manuais': {
+                icon: 'fas fa-keyboard',
+                title: 'Lançamentos Manuais',
+                description: 'Registro manual de partidas dobradas no sistema.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Movimentos > lançamentos',
+                        'Informe a data do lançamento',
+                        'Informe o tipo do lançamento',
+                        'Informe as contas do lançamento',
+                        'Informe o valor do lançamento',
+                        'Informe o histórico do lançamento'
+                    ]
+                }],
+                footer: 'Utilize para registros que não possuem automação ou padrão.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=1278&palavraChave=Como%20fazer%20Lan%C3%A7amento%20Cont%C3%A1bil?&modulosSelecionados=1&intencaoID=0'
+            },
+            'balanco-abertura': {
+                icon: 'fas fa-door-open',
+                title: 'Balanço de Abertura',
+                description: 'Lançamento inicial para implantação de saldos.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Movimentos > lançamentos',
+                        'Lançamento manual ou importado para alimentar os saldos'
+                    ]
+                }],
+                footer: 'Alimenta os saldos iniciais das contas para o novo exercício.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=6611&palavraChave=saldo%20inicial&modulosSelecionados=1&intencaoID=1'
+            },
+            'balancete': {
+                icon: 'fas fa-table',
+                title: 'Balancete',
+                description: 'Relatório de verificação de débitos, créditos e saldos.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Relatórios > balancete',
+                        'Clique no código ou classificação para acessar o Razão'
+                    ]
+                }],
+                footer: 'Dica: Use o clique duplo para navegar entre relatórios.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=1809&palavraChave=balancete&modulosSelecionados=1&intencaoID=0'
+            },
+            'razao': {
+                icon: 'fas fa-book',
+                title: 'Razão',
+                description: 'Detalhamento da movimentação individual por conta.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Relatórios > razão',
+                        'Clique no número do lançamento para abrir a edição'
+                    ]
+                }],
+                footer: 'Dica: Clique no número do lançamento para abrir a tela de edição.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=1817&palavraChave=raz%C3%A3o&modulosSelecionados=1&intencaoID=0'
+            },
+            'comparativo': {
+                icon: 'fas fa-columns',
+                title: 'Comparativo de Movimento',
+                description: 'Análise de evolução de saldos entre períodos.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Relatórios > acompanhamentos > comparativo do movimento',
+                        'Detalhamento dos saldos de cada conta em período definido'
+                    ]
+                }],
+                footer: 'Exibe a evolução dos saldos entre períodos.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=1828&palavraChave=comparativo%20de%20movimento&modulosSelecionados=1&intencaoID=0'
+            },
+            'importacao-extrato': {
+                icon: 'fas fa-file-import',
+                title: 'Importação de Extrato',
+                description: 'Importação de arquivos bancários para o sistema.',
+                sections: [
+                    {
+                        title: 'ROTINA DE IMPORTAÇÃO',
+                        paths: ['Utilitários > importação > extrato bancário']
+                    },
+                    {
+                        title: 'GERAR LANÇAMENTOS',
+                        paths: [
+                            'Marcar "Gera lançamentos contábeis do extrato importado"',
+                            'Informar as contas contrapartida após importar'
+                        ]
+                    }
+                ],
+                footer: 'É possível pré-configurar para que as contas já sejam demonstradas automaticamente.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=238&palavraChave=Como%20importar%20extrato%20banc%C3%A1rio%20(OFC,%20OFX%20ou%20Febraban)?&modulosSelecionados=1&intencaoID=0'
+            },
+            'conciliacao': {
+                icon: 'fas fa-check-double',
+                title: 'Conciliação Bancária',
+                description: 'Conferência entre o extrato e os lançamentos.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Movimentos > conciliação > bancária',
+                        'Informar o período e a conta',
+                        'Selecionar lançamentos ou usar critério automático'
+                    ]
+                }],
+                footer: 'Conferência entre o extrato bancário e os lançamentos do sistema.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=209&palavraChave=concilia%C3%A7%C3%A3o%20banc%C3%A1ria&modulosSelecionados=1&intencaoID=0'
+            },
+            'importacao-excel': {
+                icon: 'fas fa-file-excel',
+                title: 'Importação via Excel',
+                description: 'Importação de lançamentos através de planilhas.',
+                sections: [
+                    {
+                        title: 'PREENCHIMENTO',
+                        paths: ['Salvar planilha como "csv separado por vírgulas"']
+                    },
+                    {
+                        title: 'IMPORTAÇÃO',
+                        paths: [
+                            'Utilitários > importação > importador > importar',
+                            'Selecionar tipo "TXT"',
+                            'Selecionar o conjunto de dados desejado'
+                        ]
+                    }
+                ],
+                footer: 'Importe os lançamentos da planilha diretamente para o sistema.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=4707&palavraChave=importa%20lan%C3%A7amentos%20excel&modulosSelecionados=1&intencaoID=0',
+                download: {
+                    label: 'Download Planilha e Conjunto de Dados',
+                    url: 'https://suporte.dominioatendimento.com/ctsfiles/importacaolancamentos4.zip?id=9431962&ds=centralSolucao'
+                }
+            },
+            'zeramento': {
+                icon: 'fas fa-calculator',
+                title: 'Zeramento (Encerramento)',
+                description: 'Encerramento das contas de resultado.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Utilitários > zeramento',
+                        'Informe o período',
+                        'Informar histórico 190',
+                        'Clicar em OK'
+                    ]
+                }],
+                footer: 'Encerramento das contas de resultado para apuração do lucro/prejuízo.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=45&palavraChave=zeramento&modulosSelecionados=1&intencaoID=0'
+            },
+            'exclusao-zeramento': {
+                icon: 'fas fa-eraser',
+                title: 'Exclusão de Zeramento',
+                description: 'Reabertura do período para ajustes.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Utilitários > exclusão > de lançamentos',
+                        'Selecionar tipo Zeramento e informar a data',
+                        'Clicar em OK',
+                        'Informar tipo "transferência lucro/prejuizo"',
+                        'Clicar em OK'
+                    ]
+                }],
+                footer: 'Utilize para reabrir o período e realizar ajustes.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=41&palavraChave=excluir%20zeramento&modulosSelecionados=1&intencaoID=0'
+            },
+            'balanco-patrimonial': {
+                icon: 'fas fa-balance-scale',
+                title: 'Balanço Patrimonial',
+                description: 'Emissão do relatório oficial do Balanço.',
+                sections: [{
+                    title: '',
+                    paths: ['Relatórios > balanço']
+                }],
+                footer: 'Gera a demonstração da posição financeira da empresa.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=2093&palavraChave=balan%C3%A7o&modulosSelecionados=1&intencaoID=0'
+            },
+            'demonstrativos': {
+                icon: 'fas fa-file-alt',
+                title: 'Demonstrativos',
+                description: 'Acesso às demonstrações contábeis obrigatórias.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Relatórios > demonstrativos > DRE',
+                        'Relatórios > demonstrativos > DMPL',
+                        'Relatórios > demonstrativos > DLPA',
+                        'Relatórios > demonstrativos > DFC'
+                    ]
+                }],
+                footer: 'Acesso às demonstrações contábeis obrigatórias.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=10836&palavraChave=dre&modulosSelecionados=1&intencaoID=0'
+            },
+            'sped-contabil': {
+                icon: 'fas fa-file-code',
+                title: 'SPED Contábil (ECD)',
+                description: 'Geração do arquivo digital da ECD.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Relatórios > informativos > sped contábil',
+                        'Informar as particularidades',
+                        'Gerar o arquivo'
+                    ]
+                }],
+                footer: 'Geração do arquivo digital da Escrituração Contábil Digital.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=357&palavraChave=sped%20cont%C3%A1bil&modulosSelecionados=1&intencaoID=0'
+            },
+            'sped-ecf': {
+                icon: 'fas fa-file-invoice',
+                title: 'SPED ECF',
+                description: 'Geração da Escrituração Contábil Fiscal.',
+                sections: [{
+                    title: '',
+                    paths: [
+                        'Relatórios > informativos > sped ECF',
+                        'Clicar em Outros Dados',
+                        'Informar as particularidades',
+                        'Gerar o arquivo'
+                    ]
+                }],
+                footer: 'Geração da Escrituração Contábil Fiscal.',
+                tutorial: 'https://suporte.dominioatendimento.com/central/faces/solucao.html?codigo=2104&palavraChave=sped%20ecf&modulosSelecionados=1&intencaoID=0'
+            }
+        };
+
+        function toggleCard(header) {
+            const card = header.parentElement;
+            const isActive = card.classList.contains('active');
+            document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+            if (!isActive) card.classList.add('active');
+        }
+
+        function openModal(id) {
+            const data = modalData[id];
+            if (!data) return;
+
+            const modalBody = document.getElementById('modalBody');
+            
+            let sectionsHtml = '';
+            data.sections.forEach(section => {
+                if (section.title) {
+                    sectionsHtml += `<div class="mb-2 font-bold text-sm uppercase opacity-80">${section.title}</div>`;
+                }
+                
+                const pathLines = section.paths.map(line => `
+                    <div class="path-line">
+                        <span>&gt;</span>
+                        <div>${line}</div>
+                    </div>
+                `).join('');
+                
+                sectionsHtml += `<div class="path-box">${pathLines}</div>`;
+            });
+
+            modalBody.innerHTML = `
+                <div class="modal-icon"><i class="${data.icon}"></i></div>
+                <h2 class="modal-title">${data.title}</h2>
+                ${data.description ? `<div class="modal-description">${data.description}</div>` : ''}
+                ${sectionsHtml}
+                ${data.download ? `
+                    <a href="${data.download.url}" target="_blank" class="download-btn">
+                        <i class="fas fa-download"></i> ${data.download.label}
+                    </a>
+                ` : ''}
+                <p class="modal-footer-text">${data.footer}</p>
+                ${data.tutorial ? `<a href="${data.tutorial}" target="_blank" class="tutorial-link-btn">Ver Tutorial Completo</a>` : ''}
+            `;
+
+            const overlay = document.getElementById('modalOverlay');
+            overlay.style.display = 'flex';
+            overlay.offsetHeight;
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modalOverlay');
+            overlay.classList.remove('active');
+            setTimeout(() => {
+                if (!overlay.classList.contains('active')) {
+                    overlay.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            }, 400);
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+    </script>
+</body>
+</html>
